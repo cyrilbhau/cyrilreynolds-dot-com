@@ -59,10 +59,13 @@ Repository vars:
 - `DOKKU_HOST` => Dokku SSH host reachable over tailnet (for example `100.x.y.z` or a tailnet-resolvable hostname)
 - `DOKKU_APP` => `website`
 
-## 4) CI workflows
+## 4) CI workflow
 
-- `.github/workflows/image.yml` builds and pushes ARM64 image to GHCR on every `main` push.
-- `.github/workflows/deploy.yml` builds the site, joins Tailscale, validates SSH, then deploys to Dokku on every `main` push.
+- `.github/workflows/deploy.yml` is the single pipeline:
+  - build checks
+  - ARM64 image build + push to GHCR
+  - Tailscale join + Dokku deploy
+  - all on every `main` push
 
 This enforces one release path and avoids local/remote drift.
 

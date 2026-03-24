@@ -1,5 +1,7 @@
 # Website Deployment (Dokku + GitHub Actions)
 
+This website is publicly served through Cloudflare + Caddy. Tailscale is used only for CI/CD SSH access from GitHub Actions to Dokku.
+
 ## 1) Create Dokku app on Pi
 
 ```bash
@@ -7,7 +9,7 @@ cd /home/cyrilbhau/bhaumelab/dokku
 sudo ./create-app.sh website 8080 cyrilreynolds.com cyrilreynolds.com
 ```
 
-## 2) Configure domain routing
+## 2) Configure public domain routing
 
 ### Cloudflare DNS
 
@@ -46,19 +48,21 @@ docker compose up -d caddy
 
 ## 3) Configure GitHub Actions secrets/vars
 
-Repository variables:
+Repository secrets:
 
-- `DOKKU_HOST` => your Dokku host DNS (for example `dokku.cyrilreynolds.com`)
+- `DOKKU_SSH_PRIVATE_KEY` => private key with Dokku deploy access
+- `TS_OAUTH_CLIENT_ID` => Tailscale OAuth client ID
+- `TS_OAUTH_SECRET` => Tailscale OAuth secret
+
+Repository vars:
+
+- `DOKKU_HOST` => Dokku SSH host reachable over tailnet (for example `100.x.y.z` or a tailnet-resolvable hostname)
 - `DOKKU_APP` => `website`
-
-Repository secret:
-
-- `DOKKU_SSH_PRIVATE_KEY` => private key with deploy access
 
 ## 4) CI workflows
 
 - `.github/workflows/image.yml` builds and pushes ARM64 image to GHCR on every `main` push.
-- `.github/workflows/deploy.yml` runs `npm run build` checks and deploys to Dokku on every `main` push.
+- `.github/workflows/deploy.yml` builds the site, joins Tailscale, validates SSH, then deploys to Dokku on every `main` push.
 
 This enforces one release path and avoids local/remote drift.
 
@@ -72,15 +76,17 @@ docker build -t website:local .
 
 Then still commit and push to `main` so GitHub remains source of truth.
 
-## 6) Verify
+## 6) Verify (runbook-aligned)
 
 ```bash
 curl -I https://cyrilreynolds.com/
 curl -I https://www.cyrilreynolds.com/
 ```
 
-Also verify app status on Pi:
+On Pi:
 
 ```bash
 sudo dokku ps:report website
+docker logs --tail 80 caddy
+docker logs --tail 80 cloudflared
 ```

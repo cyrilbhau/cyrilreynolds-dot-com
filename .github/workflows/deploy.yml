@@ -43,5 +43,5 @@ jobs:
         uses: dokku/github-action@v1.9.0
         with:
           git_remote_url: ssh://dokku@${{ vars.DOKKU_HOST }}:22/${{ vars.DOKKU_APP }}
-          branch: master
+          branch: main
           ssh_private_key: ${{ secrets.DOKKU_SSH_PRIVATE_KEY }}

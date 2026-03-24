@@ -13,9 +13,28 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
-# environment variables
+# environment variables and local secrets
 .env
-.env.production
+.env.*
+!.env.example
+!.env*.example
+.envrc
+.direnv/
+
+# keys, certs, and credentials
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.cer
+*.der
+*.jks
+*.keystore
+*credentials*.json
+*secret*.json
+*token*.json
+secrets/
 
 # macOS-specific files
 .DS_Store

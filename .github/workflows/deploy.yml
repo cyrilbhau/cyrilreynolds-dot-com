@@ -1,0 +1,47 @@
+name: Build And Deploy Website
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: website-${{ github.repository }}-${{ github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Build checks
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+  deploy:
+    name: Deploy to Dokku
+    runs-on: ubuntu-24.04
+    needs: checks
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Push to Dokku
+        uses: dokku/github-action@v1.9.0
+        with:
+          git_remote_url: ssh://dokku@${{ vars.DOKKU_HOST }}:22/${{ vars.DOKKU_APP }}
+          branch: master
+          ssh_private_key: ${{ secrets.DOKKU_SSH_PRIVATE_KEY }}

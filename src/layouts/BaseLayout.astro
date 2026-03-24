@@ -1,0 +1,76 @@
+---
+import '../styles/global.css';
+import { siteConfig } from '../config/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  path?: string;
+  ogImage?: string;
+}
+
+const { title, description, path = '/', ogImage = '/og-default.svg' } = Astro.props;
+const canonical = `${siteConfig.baseUrl}${path}`;
+const fullTitle = title ? `${title} | ${siteConfig.name}` : siteConfig.title;
+const metaDescription = description || siteConfig.description;
+const metaImage = ogImage.startsWith('http') ? ogImage : `${siteConfig.baseUrl}${ogImage}`;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={metaDescription} />
+    <link rel="canonical" href={canonical} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={metaDescription} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={metaImage} />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={metaDescription} />
+    <meta name="twitter:image" content={metaImage} />
+  </head>
+  <body>
+    <div class="site-shell">
+      <header class="header reveal">
+        <a class="brand" href="/">{siteConfig.name}</a>
+        <nav class="nav" aria-label="Main">
+          {
+            siteConfig.nav.map((item) => (
+              <a href={item.href} aria-current={Astro.url.pathname === item.href ? 'page' : undefined}>
+                {item.label}
+              </a>
+            ))
+          }
+        </nav>
+      </header>
+      <main>
+        <slot />
+      </main>
+      <footer class="footer">
+        <div>
+          <strong>Let us build something meaningful.</strong>
+          <div class="meta">
+            <a href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a>
+          </div>
+        </div>
+        <div class="meta">
+          {
+            siteConfig.socials.map((social, idx) => (
+              <>
+                <a href={social.href} target="_blank" rel="noreferrer">{social.label}</a>
+                {idx < siteConfig.socials.length - 1 ? ' · ' : ''}
+              </>
+            ))
+          }
+        </div>
+      </footer>
+    </div>
+  </body>
+</html>

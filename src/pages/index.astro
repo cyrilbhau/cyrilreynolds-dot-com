@@ -1,11 +1,115 @@
 ---
-import Welcome from '../components/Welcome.astro';
-import Layout from '../layouts/Layout.astro';
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { achievements, nowItems } from '../config/site';
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+const writings = (await getCollection('writings', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime())
+  .slice(0, 3);
+
+const projects = (await getCollection('projects'))
+  .sort((a, b) => Number(b.data.featured) - Number(a.data.featured))
+  .slice(0, 3);
 ---
 
-<Layout>
-	<Welcome />
-</Layout>
+<BaseLayout
+  title="Home"
+  description="Who I am, what I do, recent projects, and my latest writings."
+  path="/"
+>
+  <section class="section reveal">
+    <p class="kicker">Personal Site</p>
+    <h1 class="hero-title">
+      Building <span class="gradient-word">memorable systems</span> and documenting the journey.
+    </h1>
+    <p class="hero-text">
+      This is my corner of the internet. I build products, shape teams, and write about ideas that compound over
+      time. You will find my work, my writing, and what I am focused on right now.
+    </p>
+    <div class="cta-row">
+      <a class="button primary" href="/projects">View Projects</a>
+      <a class="button" href="/writings">Read Writings</a>
+      <a class="button" href="/about">About Me</a>
+    </div>
+
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track">
+        <span><b>Build</b> · ship thoughtful products</span>
+        <span><b>Write</b> · publish ideas and notes</span>
+        <span><b>Mentor</b> · support ambitious builders</span>
+        <span><b>Design</b> · craft with intent and taste</span>
+        <span><b>Build</b> · ship thoughtful products</span>
+        <span><b>Write</b> · publish ideas and notes</span>
+        <span><b>Mentor</b> · support ambitious builders</span>
+        <span><b>Design</b> · craft with intent and taste</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section reveal delay-1">
+    <p class="kicker">Now</p>
+    <div class="grid three">
+      {
+        nowItems.map((item) => (
+          <article class="card">
+            <p>{item}</p>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="section reveal delay-1">
+    <p class="kicker">Highlights</p>
+    <div class="grid three">
+      {
+        achievements.map((item) => (
+          <article class="card">
+            <h3>{item.title}</h3>
+            <p>{item.context}</p>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="section reveal delay-2">
+    <p class="kicker">Featured Projects</p>
+    <div class="grid three">
+      {
+        projects.map((project) => (
+          <article class="card">
+            <h3>{project.data.title}</h3>
+            <p>{project.data.summary}</p>
+            <p class="meta">{project.data.period} · {project.data.role}</p>
+            <div class="tags">
+              {project.data.stack.slice(0, 3).map((tag) => <span class="tag">{tag}</span>)}
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="section reveal delay-2">
+    <p class="kicker">Latest Writings</p>
+    <div class="grid three">
+      {
+        writings.map((entry) => (
+          <a class="card" href={`/writings/${entry.id.replace(/\.md$/, '')}`}>
+            <h3>{entry.data.title}</h3>
+            <p>{entry.data.summary}</p>
+            <p class="meta">
+              {entry.data.publishedAt.toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric',
+              })}{' '}
+              · {entry.data.readingTime}
+            </p>
+          </a>
+        ))
+      }
+    </div>
+  </section>
+</BaseLayout>

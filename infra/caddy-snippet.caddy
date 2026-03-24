@@ -1,0 +1,9 @@
+# Add this block in your bhaumelab Caddyfile for the website app
+http://website.nyx.reyncorp.xyz {
+  reverse_proxy 127.0.0.1:8080
+}
+
+# If you want an explicit public surface (optional due wildcard)
+http://website.reyncorp.xyz {
+  reverse_proxy 127.0.0.1:8080
+}

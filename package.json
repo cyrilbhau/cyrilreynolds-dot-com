@@ -12,6 +12,11 @@
     "astro": "astro"
   },
   "dependencies": {
+    "@astrojs/mdx": "^5.0.2",
+    "@astrojs/rss": "^4.0.17",
+    "@astrojs/sitemap": "^3.7.1",
+    "@fontsource-variable/newsreader": "^5.2.10",
+    "@fontsource-variable/space-grotesk": "^5.2.10",
     "astro": "^6.0.8"
   }
 }

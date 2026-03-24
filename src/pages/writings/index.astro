@@ -1,0 +1,45 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const entries = (await getCollection('writings', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime()
+);
+---
+
+<BaseLayout
+  title="Writings"
+  description="Essays, notes, and musings on building products and systems."
+  path="/writings"
+>
+  <section class="section reveal">
+    <p class="kicker">Writings</p>
+    <h1 class="hero-title">Essays and notes on work, craft, and long-term leverage.</h1>
+    <p class="hero-text">Short ideas, long essays, and practical lessons from building in public.</p>
+  </section>
+
+  <section class="section reveal delay-1">
+    <div class="grid two">
+      {
+        entries.map((entry) => (
+          <a class="card" href={`/writings/${entry.id.replace(/\.md$/, '')}`}>
+            <p class="meta">
+              {entry.data.publishedAt.toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric',
+              })}
+              {entry.data.updatedAt ? ' · updated' : ''}
+            </p>
+            <h3>{entry.data.title}</h3>
+            <p>{entry.data.summary}</p>
+            <div class="tags">
+              {entry.data.tags.map((tag) => <span class="tag">{tag}</span>)}
+              <span class="tag">{entry.data.readingTime}</span>
+            </div>
+          </a>
+        ))
+      }
+    </div>
+  </section>
+</BaseLayout>
